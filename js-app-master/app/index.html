@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Profile</title>
+    <style>
+        :root {
+            --bg-page: #f3f5f9;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: rgba(79, 70, 229, 0.12);
+            --success-bg: #ecfdf5;
+            --success-text: #047857;
+            --success-border: #a7f3d0;
+            --error-bg: #fef2f2;
+            --error-text: #b91c1c;
+            --error-border: #fecaca;
+            --shadow-card: 0 20px 45px -15px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+            --radius-card: 20px;
+            --radius-input: 10px;
+            --radius-btn: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.09), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.09), transparent 40%),
+                var(--bg-page);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .profile-shell {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            animation: fadeUp 0.28s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-banner {
+            height: 112px;
+            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
+            position: relative;
+        }
+
+        .card-banner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.22), transparent 50%);
+        }
+
+        .card-body {
+            padding: 0 28px 28px;
+        }
+
+        .avatar-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-top: -54px;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .avatar-wrap {
+            width: 108px;
+            height: 108px;
+            border-radius: 50%;
+            padding: 4px;
+            background: var(--bg-card);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+            flex-shrink: 0;
+        }
+
+        .avatar-wrap img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            background: #e2e8f0;
+        }
+
+        .mode-badge {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .header-text {
+            margin-bottom: 22px;
+        }
+
+        .header-text h1 {
+            margin: 0 0 4px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .header-text p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .status-banner {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            border: 1px solid transparent;
+        }
+
+        .status-banner.is-visible {
+            display: flex;
+        }
+
+        .status-banner.success {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: var(--success-border);
+        }
+
+        .status-banner.error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border-color: var(--error-border);
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .info-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .field input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--text-primary);
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-input);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            flex: 1;
+            height: 44px;
+            padding: 0 18px;
+            border: none;
+            border-radius: var(--radius-btn);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .button:active {
+            transform: translateY(1px);
+        }
+
+        .button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .button-primary {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .button-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .button-secondary {
+            background: #ffffff;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .button-secondary:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        #container {
+            display: block;
+        }
+
+        #container-edit {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .card-body {
+                padding: 0 20px 22px;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="profile-shell">
+        <div class="card" id="container">
+            <div class="card-banner"></div>
+            <div class="card-body">
+                <div class="avatar-row">
+                    <div class="avatar-wrap">
+                        <img src="profile-picture" alt="User profile picture" />
+                    </div>
+                    <span class="mode-badge">Profile</span>
+                </div>
+
+                <div class="header-text">
+                    <h1>User Profile</h1>
+                    <p>Manage your personal details and interests</p>
+                </div>
+
+                <div class="status-banner" id="view-status" role="status" aria-live="polite"></div>
+
+                <div class="info-list">
+                    <div class="info-item">
+                        <div class="info-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <span class="info-label">Name</span>
+                            <h3 class="info-value" id="name">Anna Smith</h3>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <span class="info-label">Email</span>
+                            <h3 class="info-value" id="email">anna.smith@example.com</h3>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <span class="info-label">Interests</span>
+                            <h3 class="info-value" id="interests">coding</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="button button-primary" onclick="updateProfile()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                        </svg>
+                        Edit Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="container-edit">
+            <div class="card-banner"></div>
+            <div class="card-body">
+                <div class="avatar-row">
+                    <div class="avatar-wrap">
+                        <img src="profile-picture" alt="User profile picture" />
+                    </div>
+                    <span class="mode-badge">Editing</span>
+                </div>
+
+                <div class="header-text">
+                    <h1>Edit Profile</h1>
+                    <p>Update your details below and save changes</p>
+                </div>
+
+                <div class="status-banner" id="edit-status" role="status" aria-live="polite"></div>
+
+                <form id="profile-form" onsubmit="handleFormSubmit(event)">
+                    <div class="form-stack">
+                        <div class="field">
+                            <label for="input-name">Name</label>
+                            <input type="text" id="input-name" value="Anna Smith" required />
+                        </div>
+
+                        <div class="field">
+                            <label for="input-email">Email</label>
+                            <input type="email" id="input-email" value="anna.smith@example.com" required />
+                        </div>
+
+                        <div class="field">
+                            <label for="input-interests">Interests</label>
+                            <input type="text" id="input-interests" value="coding" required />
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" class="button button-secondary" onclick="cancelEdit()">Cancel</button>
+                        <button type="submit" class="button button-primary" id="save-btn">Update Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const isLocalPreview =
+            window.location.protocol === 'file:' ||
+            ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+                window.location.port !== '3000');
+        const API_BASE = isLocalPreview ? 'http://localhost:3000' : '';
+
+        const FALLBACK_AVATAR =
+            'data:image/svg+xml;utf8,' +
+            encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+                '<rect width="120" height="120" fill="#e2e8f0"/>' +
+                '<circle cx="60" cy="46" r="22" fill="#94a3b8"/>' +
+                '<path d="M22 108c6-22 24-32 38-32s32 10 38 32" fill="#94a3b8"/>' +
+                '</svg>'
+            );
+
+        document.querySelectorAll('.avatar-wrap img').forEach((img) => {
+            if (API_BASE) {
+                img.src = `${API_BASE}/profile-picture`;
+            }
+            img.addEventListener('error', () => {
+                if (img.src !== FALLBACK_AVATAR) {
+                    img.src = FALLBACK_AVATAR;
+                }
+            });
+        });
+
+        function showStatus(elementId, message, type) {
+            const banner = document.getElementById(elementId);
+            if (!banner) return;
+            banner.textContent = message;
+            banner.className = `status-banner is-visible ${type}`;
+        }
+
+        function clearStatus(elementId) {
+            const banner = document.getElementById(elementId);
+            if (!banner) return;
+            banner.textContent = '';
+            banner.className = 'status-banner';
+        }
+
+        (async function init() {
+            const cont = document.getElementById('container');
+            cont.style.display = 'block';
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 4000);
+            try {
+                const response = await fetch(`${API_BASE}/get-profile`, { signal: controller.signal });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const user = await response.json();
+
+                document.getElementById('name').textContent = user.name ? user.name : 'Anna Smith';
+                document.getElementById('email').textContent = user.email ? user.email : 'anna.smith@example.com';
+                document.getElementById('interests').textContent = user.interests ? user.interests : 'coding';
+            } catch (err) {
+                console.warn('Could not load profile from server, using defaults:', err);
+                showStatus('view-status', 'Database unavailable — showing default profile.', 'error');
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        })();
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            handleUpdateProfileRequest();
+        }
+
+        async function handleUpdateProfileRequest() {
+            const contEdit = document.getElementById('container-edit');
+            const cont = document.getElementById('container');
+            const saveBtn = document.getElementById('save-btn');
+
+            clearStatus('edit-status');
+
+            const payload = {
+                name: document.getElementById('input-name').value.trim(),
+                email: document.getElementById('input-email').value.trim(),
+                interests: document.getElementById('input-interests').value.trim()
+            };
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+
+            try {
+                const response = await fetch(`${API_BASE}/update-profile`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const jsonResponse = await response.json();
+
+                document.getElementById('name').textContent = jsonResponse.name || payload.name;
+                document.getElementById('email').textContent = jsonResponse.email || payload.email;
+                document.getElementById('interests').textContent = jsonResponse.interests || payload.interests;
+
+                cont.style.display = 'block';
+                contEdit.style.display = 'none';
+                showStatus('view-status', 'Profile updated successfully.', 'success');
+            } catch (err) {
+                console.error('Failed to update profile:', err);
+                showStatus('edit-status', 'Could not save profile. Please verify the backend is running.', 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Update Profile';
+            }
+        }
+
+        function updateProfile() {
+            const contEdit = document.getElementById('container-edit');
+            const cont = document.getElementById('container');
+
+            clearStatus('view-status');
+            clearStatus('edit-status');
+
+            document.getElementById('input-name').value = document.getElementById('name').textContent;
+            document.getElementById('input-email').value = document.getElementById('email').textContent;
+            document.getElementById('input-interests').value = document.getElementById('interests').textContent;
+
+            cont.style.display = 'none';
+            contEdit.style.display = 'block';
+        }
+
+        function cancelEdit() {
+            const contEdit = document.getElementById('container-edit');
+            const cont = document.getElementById('container');
+
+            clearStatus('edit-status');
+            contEdit.style.display = 'none';
+            cont.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
